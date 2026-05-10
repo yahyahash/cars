@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VELOX — Precision in Motion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Barlow:wght@300;400;500&family=Barlow+Condensed:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        :root {
+            --black: #080808;
+            --deep: #0e0e0e;
+            --surface: #141414;
+            --gold: #c9a84c;
+            --gold-pale: #e8d5a0;
+            --white: #f5f2ec;
+            --muted: #6b6560;
+            --line: rgba(201, 168, 76, 0.18);
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--black);
+            color: var(--white);
+            font-family: 'Barlow', sans-serif;
+            font-weight: 300;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom cursor */
+        .cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor-ring {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(201, 168, 76, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.35s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 28px 52px;
+            mix-blend-mode: normal;
+        }
+
+        nav::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(8, 8, 8, 0.9) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .nav-logo {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            color: var(--white);
+            text-decoration: none;
+            position: relative;
+        }
+
+        .nav-logo span {
+            color: var(--gold);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 44px;
+            list-style: none;
+            position: relative;
+        }
+
+        .nav-links a {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: rgba(245, 242, 236, 0.6);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+
+        .nav-cta {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            text-decoration: none;
+            border: 1px solid var(--gold);
+            padding: 10px 24px;
+            position: relative;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .nav-cta:hover {
+            background: var(--gold);
+            color: var(--black);
+        }
+
+        /* HERO */
+        .hero {
+            position: relative;
+            height: 100vh;
+            min-height: 700px;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 65% 45%, rgba(201, 168, 76, 0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 80% at 10% 80%, rgba(201, 168, 76, 0.04) 0%, transparent 60%),
+                #080808;
+        }
+
+        /* Simulated car silhouette using pure CSS */
+        .car-silhouette {
+            position: absolute;
+            right: -2%;
+            bottom: 10%;
+            width: 64%;
+            max-width: 900px;
+            opacity: 0;
+            animation: slideIn 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+        }
+
+        .car-silhouette svg {
+            width: 100%;
+            height: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(80px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hero-glow {
+            position: absolute;
+            right: 5%;
+            bottom: 8%;
+            width: 56%;
+            height: 30%;
+            background: radial-gradient(ellipse, rgba(201, 168, 76, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+            filter: blur(30px);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 52px 80px;
+            max-width: 640px;
+        }
+
+        .hero-eyebrow {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 24px;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.7s forwards;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            display: block;
+            width: 32px;
+            height: 1px;
+            background: var(--gold);
+        }
+
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(64px, 7vw, 108px);
+            font-weight: 300;
+            line-height: 0.95;
+            letter-spacing: -0.01em;
+            margin-bottom: 32px;
+            opacity: 0;
+            animation: fadeUp 0.9s ease 0.9s forwards;
+        }
+
+        .hero-title em {
+            font-style: italic;
+            color: var(--gold-pale);
+        }
+
+        .hero-desc {
+            font-size: 15px;
+            font-weight: 300;
+            line-height: 1.8;
+            color: rgba(245, 242, 236, 0.55);
+            max-width: 400px;
+            margin-bottom: 44px;
+            opacity: 0;
+            animation: fadeUp 0.9s ease 1.1s forwards;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+            opacity: 0;
+            animation: fadeUp 0.9s ease 1.3s forwards;
+        }
+
+        .btn-primary {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--black);
+            background: var(--gold);
+            padding: 16px 36px;
+            text-decoration: none;
+            transition: opacity 0.3s, transform 0.3s;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.85;
+            transform: translateY(-2px);
+        }
+
+        .btn-ghost {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: rgba(245, 242, 236, 0.6);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: color 0.3s;
+        }
+
+        .btn-ghost:hover {
+            color: var(--white);
+        }
+
+        .btn-ghost svg {
+            transition: transform 0.3s;
+        }
+
+        .btn-ghost:hover svg {
+            transform: translateX(5px);
+        }
+
+        /* Scroll indicator */
+        .scroll-hint {
+            position: absolute;
+            bottom: 36px;
+            right: 52px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            animation: fadeUp 0.9s ease 1.6s forwards;
+        }
+
+        .scroll-hint span {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--muted);
+            writing-mode: vertical-rl;
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 56px;
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            animation: scrollPulse 2s ease-in-out infinite 2s;
+        }
+
+        @keyframes scrollPulse {
+
+            0%,
+            100% {
+                transform: scaleY(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scaleY(0.5);
+                opacity: 0.4;
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* STATS STRIP */
+        .stats-strip {
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            background: var(--deep);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .stat-item {
+            padding: 40px 52px;
+            border-right: 1px solid var(--line);
+            position: relative;
+            overflow: hidden;
+            transition: background 0.4s;
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-item:hover {
+            background: rgba(201, 168, 76, 0.04);
+        }
+
+        .stat-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 52px;
+            font-weight: 300;
+            color: var(--white);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-number sup {
+            font-size: 22px;
+            color: var(--gold);
+            vertical-align: super;
+        }
+
+        .stat-label {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        /* MODELS */
+        .models-section {
+            padding: 120px 52px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 72px;
+        }
+
+        .section-label {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .section-label::before {
+            content: '';
+            display: block;
+            width: 24px;
+            height: 1px;
+            background: var(--gold);
+        }
+
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(36px, 4vw, 58px);
+            font-weight: 300;
+            line-height: 1.1;
+            color: var(--white);
+        }
+
+        .section-title em {
+            font-style: italic;
+            color: var(--gold-pale);
+        }
+
+        .section-link {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 2px;
+            border-bottom: 1px solid rgba(201, 168, 76, 0.35);
+            transition: gap 0.3s;
+            white-space: nowrap;
+        }
+
+        .section-link:hover {
+            gap: 18px;
+        }
+
+        .models-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 2px;
+        }
+
+        .model-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--surface);
+            aspect-ratio: 3/4;
+            cursor: none;
+        }
+
+        .model-card:first-child {
+            grid-row: span 2;
+            aspect-ratio: unset;
+        }
+
+        .model-card-bg {
+            position: absolute;
+            inset: 0;
+            transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .model-card:hover .model-card-bg {
+            transform: scale(1.06);
+        }
+
+        /* SVG car illustrations per card */
+        .card-visual {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .model-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(8, 8, 8, 0.9) 0%, rgba(8, 8, 8, 0.2) 50%, transparent 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 36px;
+            transition: background 0.4s;
+        }
+
+        .model-card:hover .model-overlay {
+            background: linear-gradient(to top, rgba(8, 8, 8, 0.95) 0%, rgba(8, 8, 8, 0.4) 60%, transparent 100%);
+        }
+
+        .model-tag {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .model-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 300;
+            color: var(--white);
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .model-card:first-child .model-name {
+            font-size: 46px;
+        }
+
+        .model-spec {
+            font-family: 'Barlow', sans-serif;
+            font-size: 13px;
+            font-weight: 300;
+            color: rgba(245, 242, 236, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .model-price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 400;
+            color: var(--gold-pale);
+        }
+
+        .model-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: rgba(245, 242, 236, 0.4);
+            text-decoration: none;
+            margin-top: 16px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s, transform 0.3s, color 0.3s;
+        }
+
+        .model-card:hover .model-cta {
+            opacity: 1;
+            transform: translateY(0);
+            color: var(--white);
+        }
+
+        /* FEATURE BAND */
+        .feature-band {
+            padding: 120px 52px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            border-top: 1px solid var(--line);
+        }
+
+        .feature-visual {
+            position: relative;
+            height: 520px;
+            background: var(--surface);
+            overflow: hidden;
+        }
+
+        .feature-visual-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feature-accent-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+        }
+
+        .feature-content {
+            padding-left: 20px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 48px;
+        }
+
+        .feature-item {
+            display: flex;
+            gap: 24px;
+            padding: 28px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .feature-item:first-child {
+            border-top: 1px solid var(--line);
+        }
+
+        .feature-num {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            color: var(--gold);
+            flex-shrink: 0;
+            padding-top: 2px;
+        }
+
+        .feature-item h4 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--white);
+            margin-bottom: 6px;
+        }
+
+        .feature-item p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        /* MARQUEE */
+        .marquee-section {
+            overflow: hidden;
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            padding: 22px 0;
+            background: var(--deep);
+        }
+
+        .marquee-track {
+            display: flex;
+            gap: 64px;
+            animation: marquee 22s linear infinite;
+            width: max-content;
+        }
+
+        .marquee-item {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 26px;
+            font-weight: 300;
+            font-style: italic;
+            color: rgba(245, 242, 236, 0.15);
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 64px;
+        }
+
+        .marquee-item::after {
+            content: '◆';
+            font-style: normal;
+            font-size: 8px;
+            color: var(--gold);
+        }
+
+        @keyframes marquee {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* TESTIMONIAL */
+        .testimonial-section {
+            padding: 120px 52px;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .quote-mark {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 120px;
+            color: var(--gold);
+            opacity: 0.15;
+            line-height: 0.6;
+            margin-bottom: 32px;
+            display: block;
+        }
+
+        .quote-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(24px, 3vw, 40px);
+            font-weight: 300;
+            font-style: italic;
+            line-height: 1.5;
+            color: var(--white);
+            margin-bottom: 36px;
+        }
+
+        .quote-author {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        /* CTA SECTION */
+        .cta-section {
+            position: relative;
+            overflow: hidden;
+            padding: 140px 52px;
+            text-align: center;
+            border-top: 1px solid var(--line);
+            background: var(--deep);
+        }
+
+        .cta-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(201, 168, 76, 0.07) 0%, transparent 70%);
+        }
+
+        .cta-section .section-label {
+            justify-content: center;
+        }
+
+        .cta-section .section-label::before {
+            display: none;
+        }
+
+        .cta-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(48px, 6vw, 92px);
+            font-weight: 300;
+            line-height: 1.05;
+            color: var(--white);
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .cta-title em {
+            font-style: italic;
+            color: var(--gold-pale);
+        }
+
+        .cta-sub {
+            font-size: 15px;
+            font-weight: 300;
+            color: var(--muted);
+            margin-bottom: 52px;
+            position: relative;
+        }
+
+        .cta-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            position: relative;
+        }
+
+        .btn-outline {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--white);
+            border: 1px solid rgba(245, 242, 236, 0.25);
+            padding: 16px 36px;
+            text-decoration: none;
+            transition: border-color 0.3s, color 0.3s;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--white);
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--black);
+            border-top: 1px solid var(--line);
+            padding: 64px 52px 40px;
+        }
+
+        .footer-top {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 60px;
+        }
+
+        .footer-brand {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            color: var(--white);
+            margin-bottom: 18px;
+        }
+
+        .footer-brand span {
+            color: var(--gold);
+        }
+
+        .footer-tagline {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--muted);
+            max-width: 260px;
+        }
+
+        .footer-col h5 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 22px;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-col ul li a {
+            font-size: 14px;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--white);
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 28px;
+            border-top: 1px solid var(--line);
+        }
+
+        .footer-copy {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.18em;
+            color: rgba(107, 101, 96, 0.6);
+        }
+
+        .footer-socials {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-socials a {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-socials a:hover {
+            color: var(--gold);
+        }
+
+        /* Page fade-in */
+        body {
+            opacity: 0;
+            animation: pageIn 0.5s ease 0.1s forwards;
+        }
+
+        @keyframes pageIn {
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CURSOR -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- NAV -->
+    <nav>
+        <a href="#" class="nav-logo">VEL<span>O</span>X</a>
+        <ul class="nav-links">
+            <li><a href="#">Models</a></li>
+            <li><a href="#">Performance</a></li>
+            <li><a href="#">Heritage</a></li>
+            <li><a href="#">Experience</a></li>
+        </ul>
+        <a href="#" class="nav-cta">Configure</a>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+
+        <!-- CSS car illustration -->
+        <div class="car-silhouette">
+            <svg viewBox="0 0 900 380" xmlns="http://www.w3.org/2000/svg" fill="none">
+                <!-- Glow under car -->
+                <ellipse cx="450" cy="350" rx="380" ry="18" fill="url(#glowGrad)" opacity="0.7" />
+                <!-- Body shadow -->
+                <ellipse cx="450" cy="340" rx="340" ry="10" fill="rgba(0,0,0,0.5)" />
+
+                <!-- Main car body -->
+                <path
+                    d="M 80 280 L 80 240 Q 82 220 120 215 L 200 180 Q 240 150 300 140 L 440 130 Q 530 128 580 145 L 700 185 Q 760 205 800 225 L 820 250 L 820 280 Z"
+                    fill="url(#bodyGrad)" stroke="rgba(201,168,76,0.15)" stroke-width="1" />
+
+                <!-- Roof / cabin -->
+                <path d="M 260 215 Q 275 170 320 155 L 440 138 Q 520 132 565 148 L 640 185 L 640 215 Z"
+                    fill="url(#roofGrad)" stroke="rgba(201,168,76,0.12)" stroke-width="0.8" />
+
+                <!-- Windshield -->
+                <path d="M 268 213 Q 282 170 326 156 L 430 140 L 430 213 Z" fill="rgba(201,168,76,0.06)"
+                    stroke="rgba(201,168,76,0.2)" stroke-width="0.8" />
+                <!-- Rear window -->
+                <path d="M 445 140 L 558 150 L 632 183 L 632 213 L 445 213 Z" fill="rgba(201,168,76,0.04)"
+                    stroke="rgba(201,168,76,0.15)" stroke-width="0.8" />
+
+                <!-- A-pillar detail -->
+                <line x1="270" y1="213" x2="328" y2="155" stroke="rgba(201,168,76,0.25)" stroke-width="1.5" />
+                <!-- C-pillar detail -->
+                <line x1="632" y1="213" x2="560" y2="149" stroke="rgba(201,168,76,0.25)" stroke-width="1.5" />
+
+                <!-- Side door crease -->
+                <path d="M 160 250 Q 400 235 760 248" stroke="rgba(201,168,76,0.18)" stroke-width="1" fill="none" />
+
+                <!-- Front bumper -->
+                <path d="M 80 240 Q 70 250 68 268 L 80 280" fill="url(#bumperGrad)" stroke="rgba(201,168,76,0.1)"
+                    stroke-width="1" />
+                <!-- Rear bumper -->
+                <path d="M 820 250 Q 832 260 834 272 L 820 280" fill="url(#bumperGrad)" stroke="rgba(201,168,76,0.1)"
+                    stroke-width="1" />
+
+                <!-- Headlights -->
+                <path d="M 78 240 L 105 235 L 108 255 L 78 258 Z" fill="rgba(201,168,76,0.08)"
+                    stroke="rgba(201,168,76,0.5)" stroke-width="0.8" />
+                <line x1="65" y1="247" x2="78" y2="247" stroke="rgba(201,168,76,0.7)" stroke-width="1.5" />
+                <!-- Headlight DRL -->
+                <path d="M 70 243 L 78 241" stroke="rgba(201,168,76,0.9)" stroke-width="2" stroke-linecap="round" />
+                <path d="M 68 247 L 78 247" stroke="rgba(201,168,76,0.9)" stroke-width="2" stroke-linecap="round" />
+                <path d="M 70 251 L 78 253" stroke="rgba(201,168,76,0.9)" stroke-width="2" stroke-linecap="round" />
+
+                <!-- Taillights -->
+                <path d="M 820 250 L 845 255 L 845 272 L 820 275 Z" fill="rgba(180,30,30,0.2)"
+                    stroke="rgba(220,60,60,0.4)" stroke-width="0.8" />
+
+                <!-- Front wheel arch -->
+                <path d="M 128 280 Q 128 230 190 230 Q 252 230 252 280" fill="var(--black)"
+                    stroke="rgba(201,168,76,0.1)" stroke-width="0.8" />
+                <!-- Rear wheel arch -->
+                <path d="M 618 280 Q 618 230 680 230 Q 742 230 742 280" fill="var(--black)"
+                    stroke="rgba(201,168,76,0.1)" stroke-width="0.8" />
+
+                <!-- Front wheel -->
+                <circle cx="190" cy="296" r="38" fill="url(#wheelGrad)" stroke="rgba(201,168,76,0.3)"
+                    stroke-width="1.5" />
+                <circle cx="190" cy="296" r="24" fill="#111" stroke="rgba(201,168,76,0.2)" stroke-width="1" />
+                <circle cx="190" cy="296" r="10" fill="url(#hubGrad)" stroke="rgba(201,168,76,0.5)" stroke-width="1" />
+                <!-- Spokes front -->
+                <line x1="190" y1="272" x2="190" y2="286" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="190" y1="306" x2="190" y2="320" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="166" y1="296" x2="180" y2="296" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="200" y1="296" x2="214" y2="296" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="173" y1="279" x2="183" y2="289" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="197" y1="303" x2="207" y2="313" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="207" y1="279" x2="197" y2="289" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="183" y1="303" x2="173" y2="313" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+
+                <!-- Rear wheel -->
+                <circle cx="680" cy="296" r="38" fill="url(#wheelGrad)" stroke="rgba(201,168,76,0.3)"
+                    stroke-width="1.5" />
+                <circle cx="680" cy="296" r="24" fill="#111" stroke="rgba(201,168,76,0.2)" stroke-width="1" />
+                <circle cx="680" cy="296" r="10" fill="url(#hubGrad)" stroke="rgba(201,168,76,0.5)" stroke-width="1" />
+                <!-- Spokes rear -->
+                <line x1="680" y1="272" x2="680" y2="286" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="680" y1="306" x2="680" y2="320" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="656" y1="296" x2="670" y2="296" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="690" y1="296" x2="704" y2="296" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="663" y1="279" x2="673" y2="289" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="687" y1="303" x2="697" y2="313" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="697" y1="279" x2="687" y2="289" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+                <line x1="673" y1="303" x2="663" y2="313" stroke="rgba(201,168,76,0.4)" stroke-width="1.5" />
+
+                <!-- Ground line -->
+                <line x1="50" y1="334" x2="860" y2="334" stroke="rgba(201,168,76,0.15)" stroke-width="0.8" />
+
+                <defs>
+                    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#2a2a2a" />
+                        <stop offset="60%" stop-color="#1a1a1a" />
+                        <stop offset="100%" stop-color="#0e0e0e" />
+                    </linearGradient>
+                    <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#222" />
+                        <stop offset="100%" stop-color="#181818" />
+                    </linearGradient>
+                    <linearGradient id="bumperGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#1a1a1a" />
+                        <stop offset="100%" stop-color="#222" />
+                    </linearGradient>
+                    <radialGradient id="wheelGrad" cx="0.4" cy="0.35" r="0.7">
+                        <stop offset="0%" stop-color="#2a2a2a" />
+                        <stop offset="100%" stop-color="#0a0a0a" />
+                    </radialGradient>
+                    <radialGradient id="hubGrad" cx="0.4" cy="0.4" r="0.7">
+                        <stop offset="0%" stop-color="#c9a84c" />
+                        <stop offset="100%" stop-color="#8a6e28" />
+                    </radialGradient>
+                    <radialGradient id="glowGrad" cx="0.5" cy="0.5" r="0.5">
+                        <stop offset="0%" stop-color="rgba(201,168,76,0.4)" />
+                        <stop offset="100%" stop-color="transparent" />
+                    </radialGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <div class="hero-glow"></div>
+
+        <div class="hero-content">
+            <p class="hero-eyebrow">The 2025 Collection</p>
+            <h1 class="hero-title">Born to<br><em>Dominate</em><br>the Road.</h1>
+            <p class="hero-desc">Where aerodynamic sculpture meets raw mechanical poetry. Every Velox is a statement —
+                not just in speed, but in the silence between heartbeats.</p>
+            <div class="hero-actions">
+                <a href="#" class="btn-primary">Explore Models</a>
+                <a href="#" class="btn-ghost">
+                    Watch Film
+                    <svg width="18" height="12" viewBox="0 0 18 12" fill="none">
+                        <path d="M0 6H16M16 6L11 1M16 6L11 11" stroke="currentColor" stroke-width="1.2" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="scroll-hint">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- STATS STRIP -->
+    <div class="stats-strip">
+        <div class="stat-item">
+            <div class="stat-number">2.8<sup>s</sup></div>
+            <div class="stat-label">0–100 km/h</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">680<sup>+</sup></div>
+            <div class="stat-label">Horsepower</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">340<sup>+</sup></div>
+            <div class="stat-label">Top Speed (km/h)</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">72<sup>yr</sup></div>
+            <div class="stat-label">Racing Heritage</div>
+        </div>
+    </div>
+
+    <!-- MODELS SECTION -->
+    <section class="models-section">
+        <div class="section-header">
+            <div>
+                <p class="section-label">Our Lineup</p>
+                <h2 class="section-title">Choose Your<br><em>Obsession</em></h2>
+            </div>
+            <a href="#" class="section-link">
+                All Models
+                <svg width="16" height="10" viewBox="0 0 16 10" fill="none">
+                    <path d="M0 5H14M14 5L10 1M14 5L10 9" stroke="currentColor" stroke-width="1.1" />
+                </svg>
+            </a>
+        </div>
+
+        <div class="models-grid">
+            <!-- Feature card -->
+            <div class="model-card">
+                <div class="model-card-bg">
+                    <div class="card-visual"
+                        style="background: linear-gradient(135deg, #0e0e0e 0%, #1a1812 50%, #0e0e0e 100%);">
+                        <svg viewBox="0 0 500 220" width="90%" fill="none">
+                            <!-- Hero car — larger -->
+                            <ellipse cx="250" cy="200" rx="220" ry="12" fill="url(#hglow)" opacity="0.8" />
+                            <path
+                                d="M 40 160 L 40 130 Q 42 112 75 108 L 140 82 Q 175 62 230 55 L 310 50 Q 370 48 405 65 L 460 90 L 470 115 L 470 160 Z"
+                                fill="url(#hbody)" />
+                            <path d="M 145 110 Q 158 72 195 60 L 308 47 Q 360 44 392 60 L 428 88 L 428 110 Z"
+                                fill="url(#hroof)" />
+                            <path d="M 152 108 Q 168 68 206 57 L 305 48 L 305 108 Z" fill="rgba(201,168,76,0.05)"
+                                stroke="rgba(201,168,76,0.22)" stroke-width="0.8" />
+                            <path d="M 318 48 L 390 62 L 425 88 L 425 108 L 318 108 Z" fill="rgba(201,168,76,0.03)"
+                                stroke="rgba(201,168,76,0.15)" stroke-width="0.8" />
+                            <path d="M 92 160 Q 92 120 140 120 Q 188 120 188 160" fill="#080808"
+                                stroke="rgba(201,168,76,0.1)" stroke-width="0.8" />
+                            <path d="M 355 160 Q 355 120 403 120 Q 451 120 451 160" fill="#080808"
+                                stroke="rgba(201,168,76,0.1)" stroke-width="0.8" />
+                            <circle cx="140" cy="172" r="26" fill="url(#hwgr)" stroke="rgba(201,168,76,0.35)"
+                                stroke-width="1.2" />
+                            <circle cx="140" cy="172" r="16" fill="#0d0d0d" stroke="rgba(201,168,76,0.2)"
+                                stroke-width="0.8" />
+                            <circle cx="140" cy="172" r="6" fill="url(#hhub)" />
+                            <circle cx="403" cy="172" r="26" fill="url(#hwgr)" stroke="rgba(201,168,76,0.35)"
+                                stroke-width="1.2" />
+                            <circle cx="403" cy="172" r="16" fill="#0d0d0d" stroke="rgba(201,168,76,0.2)"
+                                stroke-width="0.8" />
+                            <circle cx="403" cy="172" r="6" fill="url(#hhub)" />
+                            <path d="M 88 140 Q 90 132 98 130" stroke="rgba(201,168,76,0.5)" stroke-width="1.5"
+                                fill="none" />
+                            <line x1="38" y1="135" x2="48" y2="133" stroke="rgba(201,168,76,0.8)" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="36" y1="140" x2="48" y2="140" stroke="rgba(201,168,76,0.8)" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="38" y1="145" x2="48" y2="147" stroke="rgba(201,168,76,0.8)" stroke-width="2"
+                                stroke-linecap="round" />
+                            <defs>
+                                <radialGradient id="hglow" cx="0.5" cy="0.2" r="0.6">
+                                    <stop offset="0%" stop-color="rgba(201,168,76,0.5)" />
+                                    <stop offset="100%" stop-color="transparent" />
+                                </radialGradient>
+                                <linearGradient id="hbody" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#2c2c2c" />
+                                    <stop offset="100%" stop-color="#111" />
+                                </linearGradient>
+                                <linearGradient id="hroof" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#252525" />
+                                    <stop offset="100%" stop-color="#181818" />
+                                </linearGradient>
+                                <radialGradient id="hwgr" cx="0.4" cy="0.35" r="0.7">
+                                    <stop offset="0%" stop-color="#2a2a2a" />
+                                    <stop offset="100%" stop-color="#0a0a0a" />
+                                </radialGradient>
+                                <radialGradient id="hhub" cx="0.4" cy="0.4" r="0.7">
+                                    <stop offset="0%" stop-color="#c9a84c" />
+                                    <stop offset="100%" stop-color="#7a5e20" />
+                                </radialGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+                <div class="model-overlay">
+                    <p class="model-tag">Flagship · GT</p>
+                    <h3 class="model-name">Velox<br>Meridian</h3>
+                    <p class="model-spec">V12 · 680 hp · AWD · Ceramic Brakes</p>
+                    <p class="model-price">From $248,000</p>
+                    <a href="#" class="model-cta">Configure →</a>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="model-card">
+                <div class="model-card-bg">
+                    <div class="card-visual" style="background: linear-gradient(135deg, #0e0e0e 0%, #141210 100%);">
+                        <svg viewBox="0 0 320 160" width="88%" fill="none">
+                            <ellipse cx="160" cy="138" rx="145" ry="10" fill="rgba(201,168,76,0.2)" opacity="0.6" />
+                            <path
+                                d="M 20 110 L 20 86 Q 22 72 48 70 L 95 50 Q 118 38 155 33 L 210 30 Q 250 28 270 40 L 298 62 L 300 82 L 300 110 Z"
+                                fill="#1e1e1e" stroke="rgba(201,168,76,0.1)" stroke-width="0.8" />
+                            <path d="M 85 75 Q 94 48 118 39 L 208 28 Q 245 25 264 40 L 285 62 L 285 75 Z" fill="#181818"
+                                stroke="rgba(201,168,76,0.12)" stroke-width="0.6" />
+                            <path d="M 52 110 Q 52 82 82 82 Q 112 82 112 110" fill="#0a0a0a" />
+                            <path d="M 218 110 Q 218 82 248 82 Q 278 82 278 110" fill="#0a0a0a" />
+                            <circle cx="82" cy="120" r="20" fill="#141414" stroke="rgba(201,168,76,0.3)"
+                                stroke-width="1.2" />
+                            <circle cx="82" cy="120" r="6" fill="#c9a84c" opacity="0.8" />
+                            <circle cx="248" cy="120" r="20" fill="#141414" stroke="rgba(201,168,76,0.3)"
+                                stroke-width="1.2" />
+                            <circle cx="248" cy="120" r="6" fill="#c9a84c" opacity="0.8" />
+                            <line x1="18" y1="89" x2="28" y2="87" stroke="rgba(201,168,76,0.8)" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <line x1="16" y1="94" x2="28" y2="94" stroke="rgba(201,168,76,0.8)" stroke-width="1.5"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="model-overlay">
+                    <p class="model-tag">Sport · Coupe</p>
+                    <h3 class="model-name">Velox Apex</h3>
+                    <p class="model-spec">V8 Turbo · 520 hp · RWD</p>
+                    <p class="model-price">From $164,000</p>
+                    <a href="#" class="model-cta">Configure →</a>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="model-card">
+                <div class="model-card-bg">
+                    <div class="card-visual" style="background: linear-gradient(to bottom right, #0e0e0e, #121510);">
+                        <svg viewBox="0 0 320 160" width="88%" fill="none">
+                            <!-- SUV shape -->
+                            <ellipse cx="160" cy="140" rx="148" ry="9" fill="rgba(201,168,76,0.15)" opacity="0.8" />
+                            <path
+                                d="M 18 112 L 18 72 Q 20 55 55 52 L 100 40 Q 130 28 175 25 L 235 24 Q 270 24 290 38 L 302 58 L 304 80 L 304 112 Z"
+                                fill="#1c1c1c" stroke="rgba(201,168,76,0.08)" stroke-width="0.8" />
+                            <path d="M 88 72 Q 96 44 128 36 L 233 22 Q 266 20 286 38 L 300 58 L 300 72 Z" fill="#161616"
+                                stroke="rgba(201,168,76,0.1)" stroke-width="0.6" />
+                            <path d="M 50 112 Q 50 76 86 76 Q 122 76 122 112" fill="#0a0a0a" />
+                            <path d="M 215 112 Q 215 76 251 76 Q 287 76 287 112" fill="#0a0a0a" />
+                            <circle cx="86" cy="122" r="22" fill="#141414" stroke="rgba(201,168,76,0.3)"
+                                stroke-width="1.2" />
+                            <circle cx="86" cy="122" r="7" fill="#c9a84c" opacity="0.7" />
+                            <circle cx="251" cy="122" r="22" fill="#141414" stroke="rgba(201,168,76,0.3)"
+                                stroke-width="1.2" />
+                            <circle cx="251" cy="122" r="7" fill="#c9a84c" opacity="0.7" />
+                            <line x1="16" y1="76" x2="28" y2="74" stroke="rgba(201,168,76,0.9)" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <line x1="14" y1="82" x2="28" y2="82" stroke="rgba(201,168,76,0.9)" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <line x1="16" y1="88" x2="28" y2="90" stroke="rgba(201,168,76,0.9)" stroke-width="1.5"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="model-overlay">
+                    <p class="model-tag">Sport · SUV</p>
+                    <h3 class="model-name">Velox Terrain</h3>
+                    <p class="model-spec">Twin-Turbo V6 · 460 hp · 4WD</p>
+                    <p class="model-price">From $118,000</p>
+                    <a href="#" class="model-cta">Configure →</a>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="model-card">
+                <div class="model-card-bg">
+                    <div class="card-visual" style="background: linear-gradient(to bottom, #0e0e0e, #101310);">
+                        <svg viewBox="0 0 320 160" width="88%" fill="none">
+                            <!-- Electric silhouette - sleek sedan -->
+                            <ellipse cx="160" cy="140" rx="145" ry="8" fill="rgba(100,201,150,0.12)" opacity="0.9" />
+                            <path
+                                d="M 22 108 L 22 80 Q 24 65 56 62 L 100 46 Q 130 33 168 28 L 222 27 Q 260 26 280 40 L 298 64 L 300 80 L 300 108 Z"
+                                fill="#181818" stroke="rgba(100,201,150,0.15)" stroke-width="0.8" />
+                            <path d="M 95 72 Q 105 46 132 38 L 220 25 L 268 40 L 290 64 L 290 72 Z" fill="#141414"
+                                stroke="rgba(100,201,150,0.12)" stroke-width="0.6" />
+                            <path d="M 55 108 Q 55 80 87 80 Q 119 80 119 108" fill="#0a0a0a" />
+                            <path d="M 218 108 Q 218 80 250 80 Q 282 80 282 108" fill="#0a0a0a" />
+                            <circle cx="87" cy="118" r="20" fill="#141414" stroke="rgba(100,201,150,0.4)"
+                                stroke-width="1.2" />
+                            <circle cx="87" cy="118" r="6" fill="rgba(100,201,150,0.6)" />
+                            <circle cx="250" cy="118" r="20" fill="#141414" stroke="rgba(100,201,150,0.4)"
+                                stroke-width="1.2" />
+                            <circle cx="250" cy="118" r="6" fill="rgba(100,201,150,0.6)" />
+                            <!-- Electric charge indicator -->
+                            <path d="M 148 48 L 158 36 L 162 44 L 172 44 L 162 56 L 158 48 Z"
+                                fill="rgba(100,201,150,0.7)" opacity="0.8" />
+                            <line x1="20" y1="83" x2="30" y2="81" stroke="rgba(100,201,150,0.8)" stroke-width="1.5"
+                                stroke-linecap="round" />
+                            <line x1="18" y1="88" x2="30" y2="88" stroke="rgba(100,201,150,0.8)" stroke-width="1.5"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="model-overlay">
+                    <p class="model-tag" style="color: #74c69d;">Electric · Sedan</p>
+                    <h3 class="model-name">Velox Volt</h3>
+                    <p class="model-spec">Dual Motor · 610 hp · 720 km range</p>
+                    <p class="model-price">From $139,000</p>
+                    <a href="#" class="model-cta">Configure →</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee-section">
+        <div class="marquee-track">
+            <span class="marquee-item">Precision Engineering</span>
+            <span class="marquee-item">Aerodynamic Excellence</span>
+            <span class="marquee-item">Racing Heritage</span>
+            <span class="marquee-item">Hand-Crafted Interiors</span>
+            <span class="marquee-item">Track-Ready Performance</span>
+            <span class="marquee-item">Bespoke Customization</span>
+            <span class="marquee-item">Precision Engineering</span>
+            <span class="marquee-item">Aerodynamic Excellence</span>
+            <span class="marquee-item">Racing Heritage</span>
+            <span class="marquee-item">Hand-Crafted Interiors</span>
+            <span class="marquee-item">Track-Ready Performance</span>
+            <span class="marquee-item">Bespoke Customization</span>
+        </div>
+    </div>
+
+    <!-- FEATURE BAND -->
+    <section class="feature-band">
+        <div class="feature-visual">
+            <div class="feature-accent-line"></div>
+            <div class="feature-visual-inner">
+                <!-- Engine / tech illustration -->
+                <svg viewBox="0 0 400 380" width="85%" fill="none">
+                    <!-- Engine block abstraction -->
+                    <rect x="100" y="100" width="200" height="180" rx="4" fill="#141414" stroke="rgba(201,168,76,0.15)"
+                        stroke-width="1" />
+                    <!-- Cylinders -->
+                    <rect x="120" y="80" width="30" height="40" rx="3" fill="#1a1a1a" stroke="rgba(201,168,76,0.3)"
+                        stroke-width="1" />
+                    <rect x="165" y="80" width="30" height="40" rx="3" fill="#1a1a1a" stroke="rgba(201,168,76,0.3)"
+                        stroke-width="1" />
+                    <rect x="210" y="80" width="30" height="40" rx="3" fill="#1a1a1a" stroke="rgba(201,168,76,0.3)"
+                        stroke-width="1" />
+                    <rect x="255" y="80" width="30" height="40" rx="3" fill="#1a1a1a" stroke="rgba(201,168,76,0.3)"
+                        stroke-width="1" />
+                    <!-- Intake -->
+                    <path d="M 100 140 L 60 130 L 60 170 L 100 165 Z" fill="#161616" stroke="rgba(201,168,76,0.2)"
+                        stroke-width="1" />
+                    <!-- Exhaust -->
+                    <path d="M 300 150 L 340 142 L 360 175 L 300 168 Z" fill="#161616" stroke="rgba(201,168,76,0.18)"
+                        stroke-width="1" />
+                    <!-- Detail lines on block -->
+                    <line x1="130" y1="130" x2="130" y2="260" stroke="rgba(201,168,76,0.08)" stroke-width="0.8" />
+                    <line x1="175" y1="130" x2="175" y2="260" stroke="rgba(201,168,76,0.08)" stroke-width="0.8" />
+                    <line x1="220" y1="130" x2="220" y2="260" stroke="rgba(201,168,76,0.08)" stroke-width="0.8" />
+                    <line x1="265" y1="130" x2="265" y2="260" stroke="rgba(201,168,76,0.08)" stroke-width="0.8" />
+                    <!-- Oil pan -->
+                    <rect x="110" y="280" width="180" height="30" rx="2" fill="#111" stroke="rgba(201,168,76,0.12)"
+                        stroke-width="1" />
+                    <!-- Crankshaft end -->
+                    <circle cx="200" cy="320" r="22" fill="#0e0e0e" stroke="rgba(201,168,76,0.25)" stroke-width="1" />
+                    <circle cx="200" cy="320" r="10" fill="#141414" stroke="rgba(201,168,76,0.4)" stroke-width="1" />
+                    <circle cx="200" cy="320" r="4" fill="var(--gold)" opacity="0.6" />
+                    <!-- Accent glow -->
+                    <circle cx="200" cy="190" r="60" fill="none" stroke="rgba(201,168,76,0.05)" stroke-width="30" />
+                    <!-- Top bolt detail -->
+                    <circle cx="128" cy="96" r="4" fill="#222" stroke="rgba(201,168,76,0.35)" stroke-width="0.8" />
+                    <circle cx="270" cy="96" r="4" fill="#222" stroke="rgba(201,168,76,0.35)" stroke-width="0.8" />
+                    <!-- Corner bolts -->
+                    <circle cx="108" cy="108" r="3" fill="#1e1e1e" stroke="rgba(201,168,76,0.3)" stroke-width="0.8" />
+                    <circle cx="292" cy="108" r="3" fill="#1e1e1e" stroke="rgba(201,168,76,0.3)" stroke-width="0.8" />
+                    <circle cx="108" cy="272" r="3" fill="#1e1e1e" stroke="rgba(201,168,76,0.3)" stroke-width="0.8" />
+                    <circle cx="292" cy="272" r="3" fill="#1e1e1e" stroke="rgba(201,168,76,0.3)" stroke-width="0.8" />
+                </svg>
+            </div>
+        </div>
+
+        <div class="feature-content">
+            <p class="section-label">Engineering</p>
+            <h2 class="section-title">Built Without<br><em>Compromise</em></h2>
+            <ul class="feature-list">
+                <li class="feature-item">
+                    <span class="feature-num">01</span>
+                    <div>
+                        <h4>Handcrafted V12 Heart</h4>
+                        <p>Each engine is assembled by a single master technician over 120 hours, torqued to tolerances
+                            measured in microns.</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-num">02</span>
+                    <div>
+                        <h4>Active Aerodynamics</h4>
+                        <p>Adaptive rear diffusers and front splitters respond in 40 milliseconds to driving conditions,
+                            generating up to 420kg of downforce.</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-num">03</span>
+                    <div>
+                        <h4>Carbon Monocoque Chassis</h4>
+                        <p>A Formula-derived chassis weighing just 84kg that is 40% stiffer than high-strength steel at
+                            half the weight.</p>
+                    </div>
+                </li>
+                <li class="feature-item">
+                    <span class="feature-num">04</span>
+                    <div>
+                        <h4>Adaptive Magnetic Suspension</h4>
+                        <p>1000 adjustments per second via magnetorheological dampers — imperceptible imperfection on
+                            road and track alike.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- TESTIMONIAL -->
+    <section class="testimonial-section">
+        <span class="quote-mark">"</span>
+        <p class="quote-text">There is no other car that makes you feel so completely alive and so elegantly in control
+            at the same time. The Meridian is not a machine — it is an argument.</p>
+        <p class="quote-author">— James Whitmore, Motor Trend · Car of the Year 2025</p>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="cta-bg"></div>
+        <p class="section-label">Your Velox Awaits</p>
+        <h2 class="cta-title">Configure Your<br><em>Legend</em></h2>
+        <p class="cta-sub">Every detail. Every finish. Every stitch. Yours to define.</p>
+        <div class="cta-actions">
+            <a href="#" class="btn-primary">Start Configuring</a>
+            <a href="#" class="btn-outline">Book a Test Drive</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-top">
+            <div>
+                <div class="footer-brand">VEL<span>O</span>X</div>
+                <p class="footer-tagline">Precision in motion since 1953. Built for those who refuse to arrive
+                    unnoticed.</p>
+            </div>
+            <div class="footer-col">
+                <h5>Models</h5>
+                <ul>
+                    <li><a href="#">Meridian GT</a></li>
+                    <li><a href="#">Apex Coupe</a></li>
+                    <li><a href="#">Terrain SUV</a></li>
+                    <li><a href="#">Volt Electric</a></li>
+                    <li><a href="#">Heritage Edition</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Experience</h5>
+                <ul>
+                    <li><a href="#">Test Drives</a></li>
+                    <li><a href="#">Track Days</a></li>
+                    <li><a href="#">Bespoke Program</a></li>
+                    <li><a href="#">Velox Ownership</a></li>
+                    <li><a href="#">Service Network</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Company</h5>
+                <ul>
+                    <li><a href="#">Heritage</a></li>
+                    <li><a href="#">Design Studio</a></li>
+                    <li><a href="#">Racing Division</a></li>
+                    <li><a href="#">Press</a></li>
+                    <li><a href="#">Careers</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="footer-copy">© 2025 Velox Automobiles. All rights reserved.</p>
+            <div class="footer-socials">
+                <a href="#">Instagram</a>
+                <a href="#">YouTube</a>
+                <a href="#">Twitter</a>
+                <a href="#">LinkedIn</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Custom cursor
+        const cursor = document.getElementById('cursor');
+        const ring = document.getElementById('cursorRing');
+        let mx = 0, my = 0, rx = 0, ry = 0;
+
+        document.addEventListener('mousemove', e => {
+            mx = e.clientX; my = e.clientY;
+            cursor.style.left = mx + 'px';
+            cursor.style.top = my + 'px';
+        });
+
+        function animateRing() {
+            rx += (mx - rx) * 0.12;
+            ry += (my - ry) * 0.12;
+            ring.style.left = rx + 'px';
+            ring.style.top = ry + 'px';
+            requestAnimationFrame(animateRing);
+        }
+        animateRing();
+
+        document.querySelectorAll('a, button, .model-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+                ring.style.width = '56px';
+                ring.style.height = '56px';
+                ring.style.borderColor = 'rgba(201,168,76,0.8)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+                ring.style.width = '36px';
+                ring.style.height = '36px';
+                ring.style.borderColor = 'rgba(201,168,76,0.5)';
+            });
+        });
+
+        // Scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.style.opacity = '1';
+                    e.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.stat-item, .model-card, .feature-item').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(32px)';
+            el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+
+</html>
